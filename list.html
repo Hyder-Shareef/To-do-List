@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Todo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: #000;
+            color: #fff;
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .input-area {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #333;
+            background: #111;
+            color: #fff;
+            font-size: 16px;
+        }
+        button {
+            padding: 12px 20px;
+            background: #444;
+            color: #fff;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background: #555;
+        }
+        .todo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 15px;
+            background: #222;
+            margin-bottom: 10px;
+            border-radius: 5px;
+        }
+        .todo.completed {
+            opacity: 0.5;
+        }
+        .todo input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+        }
+        .todo span {
+            flex: 1;
+        }
+        .todo span.completed {
+            text-decoration: line-through;
+        }
+        .delete {
+            background: #f00;
+            padding: 5px 10px;
+            font-size: 14px;
+        }
+        .delete:hover {
+            background: #c00;
+        }
+    </style>
+</head>
+<body>
+    <h1>Todo List</h1>
+    
+    <div class="input-area">
+        <input type="text" id="input" placeholder="Add todo...">
+        <button onclick="addTodo()">+</button>
+    </div>
+    
+    <div id="list"></div>
+
+    <script>
+        let todos = [
+            {id: 1, text: "Learn JS", done: false},
+            {id: 2, text: "Build Iris", done: true},
+            {id: 3, text: "Linux commands", done: false}
+        ];
+        let id = 4;
+
+        function showTodos() {
+            let html = '';
+            for(let todo of todos) {
+                let check = todo.done ? 'checked' : '';
+                let line = todo.done ? 'completed' : '';
+                html += `
+                    <div class="todo ${todo.done ? 'completed' : ''}" data-id="${todo.id}">
+                        <input type="checkbox" ${check} onchange="toggle(${todo.id})">
+                        <span class="${line}">${todo.text}</span>
+                        <button class="delete" onclick="remove(${todo.id})">X</button>
+                    </div>
+                `;
+            }
+            document.getElementById('list').innerHTML = html;
+        }
+
+        function addTodo() {
+            let text = document.getElementById('input').value.trim();
+            if(text) {
+                todos.unshift({id: id++, text: text, done: false});
+                document.getElementById('input').value = '';
+                showTodos();
+            }
+        }
+
+        function toggle(id) {
+            for(let todo of todos) {
+                if(todo.id === id) {
+                    todo.done = !todo.done;
+                    break;
+                }
+            }
+            showTodos();
+        }
+
+        function remove(id) {
+            todos = todos.filter(todo => todo.id !== id);
+            showTodos();
+        }
+
+        // Enter key
+        document.getElementById('input').addEventListener('keypress', function(e) {
+            if(e.key === 'Enter') addTodo();
+        });
+
+        showTodos();
+    </script>
+</body>
+</html>
